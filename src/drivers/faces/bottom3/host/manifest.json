@@ -1,0 +1,8 @@
+{
+	"platforms": {
+		"esp32/m5stack": { "include": "./manifest_provider.json" },
+		"esp32/m5stack_fire": { "include": "./manifest_provider.json" },
+		"esp32/m5stack_core2": { "include": "./manifest_provider.json" },
+		"esp32/m5stack_cores3": { "include": "./manifest_provider.json" }
+	}
+}

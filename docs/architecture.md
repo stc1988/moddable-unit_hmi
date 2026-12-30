@@ -144,6 +144,13 @@ the comparison baseline; failed reads, comparisons, and notifications preserve i
 and cancels the timer. Source ownership is opt-in through `closeSource: true`; otherwise the caller closes the source.
 Product manifests do not pull in this optional layer. See [watchInput](watch.md) for options and examples.
 
+## Bottom3 Host provider
+
+The optional Bottom3 Host manifest preloads `config/bottom3` before `lockdown/device`.
+Runtime `setup/` modules run after the provider is frozen. Both the provider and the panel
+use the same `Bottom3Leds` class. Its `PixelStrip` adapter owns the hardware and cancels LED
+animations before closing it. The provider does not require a panel or register any timers.
+
 ## LED adapters
 
 Use `createScaledLed` or `createScaledLeds` for RGB outputs without per-pixel brightness. Use `createLeds`

@@ -27,12 +27,17 @@ Build and install the shared mod host from the `examples` directory. Use the tar
 ```sh
 cd examples
 
-# Unit products
+# Unit and Faces products
+mcconfig -d -m -p esp32/m5stack_cores3 -t build
 mcconfig -d -m -p esp32/m5stack_cores3 -t deploy
 
 # HAT products
 mcconfig -d -m -p esp32/m5stick_cplus -t deploy
 ```
+
+The shared Host registers [Bottom3 LEDs](docs/faces/gamepad3.md#host-provider) as
+`device.peripheral.led.Bottom3` on Basic, Fire, Core2 and CoreS3. Rebuild and flash the Host
+before running the Gamepad3 example if your device has an older Host.
 
 Then build and run an example as a mod. Unit products use the CoreS3 target, while HAT products use the M5StickC Plus target:
 

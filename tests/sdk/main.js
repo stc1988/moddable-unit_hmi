@@ -96,6 +96,11 @@ function verifyPanelIRQ() {
 }
 
 export default function () {
+	const leds = new device.peripheral.led.Bottom3({ pin: 5, io: Pixels });
+	if (leds.length !== 10) throw new Error("invalid Bottom3 light count");
+	leds.get(9).color = { r: 10, g: 15, b: 0 };
+	leds.close();
+	trace("Bottom3 provider smoke test: PASS\n");
 	verifyPanelIRQ();
 	for (const Driver of [Angle8, Encoder8, ByteButton, ByteSwitch, Encoder, JoyStick, JoyStick2, Scroll, MiniJoyC]) {
 		verify(new Driver({ sensor: { io: Bus, data: 1, clock: 2 } }));

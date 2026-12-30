@@ -1,0 +1,8 @@
+{
+	"include": ["../../../hmi/input/mbus", "../../../hmi/led", "../../../hmi/peripheral"],
+	"modules": {
+		"neopixel": "$(MODDABLE)/typings/neopixel",
+		"hmi/led/pixelStrip": "../../../hmi/led/pixelStrip",
+		"faces/bottom3/leds": "./leds"
+	}
+}

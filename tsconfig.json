@@ -69,6 +69,9 @@
 			"embedded:network/interface/*": ["./node_modules/@moddable/typings/embedded_network/interface/*"],
 			"embedded:storage/*": ["./node_modules/@moddable/typings/embedded/storage/*"],
 			"embedded:provider/*": ["./node_modules/@moddable/typings/embedded_provider/*"],
+			"config/bottom3": ["./src/drivers/faces/bottom3/host/config"],
+			"faces/bottom3/leds": ["./src/drivers/faces/bottom3/leds"],
+			"hmi/led/pixelStrip": ["./src/hmi/led/pixelStrip"],
 			"hmi/led": ["./src/hmi/led/led"],
 			"hmi/peripheral": ["./src/hmi/peripheral/peripheral"],
 			"hmi/watch": ["./src/hmi/watch/watchInput"]

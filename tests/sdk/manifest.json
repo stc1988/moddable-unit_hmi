@@ -17,7 +17,9 @@
 	],
 	"modules": {
 		"*": "./main",
+		"config/bottom3": "../../src/drivers/faces/bottom3/host/config",
 		"neopixel": "./pixels"
 	},
+	"preload": ["config/bottom3"],
 	"strip": "[]"
 }

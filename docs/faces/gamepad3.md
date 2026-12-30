@@ -31,6 +31,27 @@ A set bit means pressed. Following [M5Faces](https://github.com/m5stack/M5Faces/
 polling treats a zero byte at register 0x00 as stale and keeps the last state (initially released).
 This cannot distinguish all eight buttons pressed together. The sample time records the poll.
 
+## Host provider
+
+The shared examples Host includes `src/drivers/faces/bottom3/host/manifest.json`.
+Include it in a custom Host to expose the LED strip without loading a panel driver.
+On Basic, Fire, Core2 and CoreS3 the SDK preloads `config/bottom3` before freezing the
+built-in provider. It preserves existing LED constructors, including Fire's `Default`.
+Registration does not access GPIO or I2C. A mod can open the strip directly even without
+a Gamepad3 attached.
+
+```js
+const leds = new device.peripheral.led.Bottom3({});
+leds.color = { r: 0, g: 24, b: 12 };
+leds.get(0).color = { r: 32, g: 0, b: 0 };
+// Call leds.close() when finished.
+```
+
+The provider accepts the same `route`, `pin` and `io` options as the panel's `leds` option.
+Choose one owner per strip. The [example](../../examples/faces/gamepad3) opens the LEDs
+through the Host and omits `leds` when constructing Gamepad3. With `new Gamepad3({ leds: {} })`,
+the panel opens and closes its own strip. Rebuild and deploy the Host before using the new provider.
+
 ## Bottom3 lights and panel interrupts
 
 Both features are opt-in. The adapter matches the SDK provider's I2C pin pairs above, independently

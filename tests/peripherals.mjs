@@ -592,3 +592,29 @@ test("Bottom3 rolls back LED and bus resources if IRQ setup fails", () => {
 	assert.throws(() => new Gamepad3(opts), /onSample/);
 	assert.equal(live.size, 0);
 });
+
+test("Bottom3 provider preserves existing LEDs and opens only the strip on demand", async (t) => {
+	const { default: provider } = await import("embedded:provider/builtin");
+	const original = provider.peripheral.led.Default;
+	await import("config/bottom3");
+	assert.equal(provider.peripheral.led.Default, original);
+	assert.equal(live.size, 0);
+	globalThis.device = { ...provider, i2c: { internal: { data: 12, clock: 11 } } };
+	t.after(() => {
+		delete globalThis.device;
+	});
+	const strip = new provider.peripheral.led.Bottom3({});
+	assert.equal(live.size, 1);
+	const [pixels] = live;
+	assert.ok(pixels instanceof Pixels);
+	assert.deepEqual(pixels.options, { pin: 5, length: 10, order: "GRB" });
+	strip.rainbow();
+	strip[Symbol.dispose]();
+	strip.close();
+	assert.equal(timers.size, 0);
+	assert.equal(live.size, 0);
+	io.operations = 0;
+	io.failAt = 1;
+	assert.throws(() => new provider.peripheral.led.Bottom3({ pin: 5 }), /injected IO failure/);
+	assert.equal(live.size, 0);
+});
