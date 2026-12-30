@@ -7,6 +7,7 @@ import { timers } from "./support/timer.mjs";
 beforeEach(resetIO);
 // Product contracts, independent of the constants used by the constructors.
 const busDefaults = {
+	"faces/gamepad3": [8, 100_000],
 	"unit/joystick": [0x52, 400_000],
 	"unit/joystick2": [0x63, 400_000],
 	"hat/mini-joyc": [0x54, 200_000],
@@ -145,6 +146,21 @@ for (const [name, Driver] of drivers) {
 		const input = new Driver(optionsFor(name));
 		t.after(() => input.close());
 		const bus = [...live].find((resource) => resource instanceof Bus);
+		if (name === "faces/gamepad3") {
+			assert.deepEqual(input.read(), { buttons: 0 });
+			for (const [raw, expected] of [
+				[0xee, 17],
+				[0, 17],
+				[0x57, 168],
+				[0xff, 0],
+			]) {
+				bus.memory[0] = raw;
+				assert.equal(input.sample().buttons, expected);
+			}
+			assert.equal(Driver.UP | Driver.A, 17);
+			assert.equal(Driver.RIGHT | Driver.B | Driver.START, 168);
+			assert.equal(Driver.DOWN | Driver.LEFT | Driver.SELECT, 70);
+		}
 		if (name === "unit/joystick") assert.deepEqual(input.read(), { x: 10, y: 20, pressed: true });
 		if (name === "unit/joystick2") {
 			bus.memory[0x60] = 0xff;
@@ -214,6 +230,17 @@ for (const [name, Driver] of drivers) {
 		}
 	});
 }
+test("Gamepad3 rejects another Faces panel and closes the bus", () => {
+	class KeyboardBus extends Bus {
+		constructor(options) {
+			super(options);
+			this.memory[0xd0] = 2;
+		}
+	}
+	const Gamepad3 = drivers.get("faces/gamepad3");
+	assert.throws(() => new Gamepad3({ sensor: { io: KeyboardBus, data: 1, clock: 2 } }), /panel model/);
+	assert.equal(live.size, 0);
+});
 test("invalid bus settings are rejected before any IO is opened", () => {
 	for (const settings of [{ address: 0 }, { address: 128 }, { hz: 0 }, { hz: 2.5 }]) {
 		assert.throws(() => new Encoder({ sensor: { ...optionsFor("unit/encoder").sensor, ...settings } }), RangeError);
@@ -232,7 +259,11 @@ test("missing board providers reject default bus and analog connections", () => 
 test("all products select standard IO and product wiring when omitted", () => {
 	globalThis.device = {
 		io: { SMBus: Bus, Analog },
-		i2c: { default: { data: 17, clock: 18, port: 2 }, hat: { data: 19, clock: 20, port: 3 } },
+		i2c: {
+			internal: { data: 12, clock: 11 },
+			default: { data: 17, clock: 18, port: 2 },
+			hat: { data: 19, clock: 20, port: 3 },
+		},
 	};
 	try {
 		for (const [name, Driver] of drivers) {
@@ -249,8 +280,8 @@ test("all products select standard IO and product wiring when omitted", () => {
 			} else {
 				const bus = [...live][0];
 				assert.ok(bus instanceof Bus);
-				assert.equal(bus.options.data, name === "hat/mini-joyc" ? 19 : 17);
-				assert.equal(bus.options.clock, name === "hat/mini-joyc" ? 20 : 18);
+				assert.equal(bus.options.data, name === "faces/gamepad3" ? 12 : name === "hat/mini-joyc" ? 19 : 17);
+				assert.equal(bus.options.clock, name === "faces/gamepad3" ? 11 : name === "hat/mini-joyc" ? 20 : 18);
 				assert.deepEqual([bus.options.address, bus.options.hz], busDefaults[name]);
 				assert.deepEqual([Driver.DEFAULT_ADDRESS, Driver.DEFAULT_HZ], busDefaults[name]);
 			}

@@ -21,6 +21,7 @@ export class Bus extends Resource {
 	constructor(options) {
 		super(options);
 		this.memory = new Uint8Array(256);
+		if (options.address === 8) this.memory[0xd0] = 3;
 		this.memory[0x19] = 1;
 		this.memory.fill(0xa5, 0x50, 0x5c);
 		io.openCount++;

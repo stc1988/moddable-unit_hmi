@@ -1,3 +1,4 @@
+import Gamepad3 from "faces/gamepad3";
 import MiniJoyC from "hat/mini-joyc";
 import watchInput from "hmi/watch";
 import Pixels from "neopixel";
@@ -18,7 +19,8 @@ class Bus {
 	read() {
 		return new Uint8Array(3).buffer;
 	}
-	readUint8() {
+	readUint8(register) {
+		if (register === 0xd0) return 3;
 		return 0;
 	}
 	readUint16() {
@@ -65,12 +67,23 @@ function verify(input) {
 }
 
 export default function () {
-	for (const Driver of [Angle8, Encoder8, ByteButton, ByteSwitch, Encoder, JoyStick, JoyStick2, Scroll, MiniJoyC]) {
+	for (const Driver of [
+		Gamepad3,
+		Angle8,
+		Encoder8,
+		ByteButton,
+		ByteSwitch,
+		Encoder,
+		JoyStick,
+		JoyStick2,
+		Scroll,
+		MiniJoyC,
+	]) {
 		verify(new Driver({ sensor: { io: Bus, data: 1, clock: 2 } }));
 	}
 	verify(new Angle({ sensor: { io: Analog, pin: 8 } }));
 	verify(new Fader({ sensor: { io: Analog, pin: 8 }, leds: { io: Pixels, pin: 9 } }));
-	trace("ECMA-419 smoke test: 11 drivers PASS\n");
+	trace("ECMA-419 smoke test: 12 drivers PASS\n");
 	let reads = 0;
 	let notifications = 0;
 	let closes = 0;

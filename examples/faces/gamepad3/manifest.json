@@ -1,0 +1,11 @@
+{
+	"include": [
+		"$(MODDABLE)/examples/manifest_mod.json",
+		"$(MODDABLE)/examples/manifest_typings.json",
+		"../../../src/drivers/faces/gamepad3/manifest.json",
+		"../../../src/hmi/watch"
+	],
+	"modules": {
+		"*": ["./mod"]
+	}
+}

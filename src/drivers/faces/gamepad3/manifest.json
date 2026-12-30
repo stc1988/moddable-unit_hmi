@@ -1,0 +1,7 @@
+{
+	"include": ["../bottom3/manifest.json"],
+	"modules": {
+		"faces/gamepad3": "./gamepad3"
+	},
+	"preload": ["faces/gamepad3"]
+}

@@ -15,7 +15,7 @@ export interface SMBusDeviceOptions<IO extends SMBusIO = SMBusIO> extends Periph
 export interface SMBusDeviceDefaults {
 	address: number;
 	hz: number;
-	port?: "default" | "hat";
+	port?: "default" | "hat" | "internal";
 }
 interface Connection {
 	bus: SMBusInstance | undefined;

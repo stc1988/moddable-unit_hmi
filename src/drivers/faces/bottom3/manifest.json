@@ -1,0 +1,7 @@
+{
+	"include": ["../../../hmi/smbus/manifest.json"],
+	"modules": {
+		"faces/bottom3": "./bottom3"
+	},
+	"preload": ["faces/bottom3"]
+}

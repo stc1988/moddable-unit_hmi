@@ -16,7 +16,7 @@ one release throws, then propagates the first error. `[Symbol.dispose]` aliases 
 methods and configuration accessors reject use after close.
 
 `hmi/smbus` extends this core with injected SMBus ownership. The optional `sensor` object overrides IO or wiring
-individually. Missing IO uses `device.io.SMBus`; missing pins come from `device.i2c.default`, or `device.i2c.hat` for MiniJoyC.
+individually. Missing IO uses `device.io.SMBus`; missing pins come from `device.i2c.default`, `device.i2c.hat` for MiniJoyC, or `device.i2c.internal` for Faces Bottom3.
 Address and frequency retain their product defaults unless overridden. Other IO options are forwarded. A fully injected
 connection does not access `device`, including MiniJoyC on a board with no HAT provider. Bus access and address helpers
 remain internal module exports rather than instance methods.
@@ -104,14 +104,14 @@ sample as the baseline so small movements accumulate. Ignore `time` when compari
 
 `npm run check` covers formatting/lint, TypeScript, all-driver mock conformance, failure cleanup, native sample encodings,
 logical LEDs, and watcher lifecycle/comparison. `tests/sdk` is a separate smoke app that compiles the real driver manifests, preloads the classes,
-constructs all eleven products with mock IO, samples them, starts/stops LED animations, and disposes them under XS:
+constructs all twelve products with mock IO, samples them, starts/stops LED animations, and disposes them under XS:
 
 ```sh
 mkdir -p /tmp/unit-hmi-sdk-check
 mcconfig -dl -m -p sim -o /tmp/unit-hmi-sdk-check tests/sdk/manifest.json
 ```
 
-Look for `ECMA-419 smoke test: 11 drivers PASS` and `watchInput smoke test: PASS`, then enter `quit` in xsdb. This verifies XS/preload behavior but does not
+Look for `ECMA-419 smoke test: 12 drivers PASS` and `watchInput smoke test: PASS`, then enter `quit` in xsdb. This verifies XS/preload behavior but does not
 verify electrical protocols or the real products. Build each hardware example with `mcrun -d -m -p <device> -t build`
 before deploying the corresponding host/mod for hardware verification.
 
