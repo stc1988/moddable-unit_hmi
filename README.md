@@ -53,6 +53,8 @@ mcrun -dl -m -p esp32/m5stick_cplus
 
 ## Examples
 
+- [CoreS3 power monitor](examples/cores3-power) — standalone Host for DinBase and Faces Bottom3.
+
 - [Unit 8Angle](examples/unit/8angle) — reports eight potentiometers and the toggle switch with RGB feedback.
 - [Unit 8Encoder](examples/unit/8encoder) — reports eight rotary encoders, push buttons, and the toggle switch with RGB feedback.
 - [Unit Angle](examples/unit/angle) — reports the raw ADC value and normalized knob position.

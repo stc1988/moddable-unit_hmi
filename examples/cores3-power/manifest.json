@@ -1,0 +1,12 @@
+{
+	"include": ["$(MODDABLE)/examples/manifest_base.json", "$(MODDABLE)/examples/manifest_piu.json"],
+	"modules": { "*": "./main" },
+	"config": { "startupSound": false, "touchCount": 0 },
+	"resources": {
+		"*-mask": [
+			"$(MODDABLE)/examples/assets/fonts/OpenSans-Regular-16",
+			"$(MODDABLE)/examples/assets/fonts/OpenSans-Regular-20",
+			"$(MODDABLE)/examples/assets/fonts/OpenSans-Regular-52"
+		]
+	}
+}
