@@ -54,6 +54,7 @@ export default new Application(null, {
 	skin: new Skin({ fill: "#0B1623" }),
 	Behavior: Monitor,
 	touchCount: 0,
+	displayListLength: 4096,
 	contents: [
 		label(20, 10, 144, 16, grey, "CORE S3   /   POWER"),
 		input,
