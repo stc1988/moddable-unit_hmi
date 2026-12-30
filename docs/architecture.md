@@ -52,11 +52,12 @@ their current setting and unknown options are ignored. Invalid recognized values
 modified or retained. `configuration` returns a new report. Current extensions are Encoder `mode`, MiniJoyC `readMode`,
 Fader `brightness`, and ByteButton/ByteSwitch `ledMode`. Existing setting accessors/methods delegate to this path.
 
-These products have no implemented hardware sample-ready interrupt, so `configuration.interrupt` is always false.
-`onSample` is accepted but not stored or invoked. There are no synthetic sample notifications or polling timers in the
-drivers. All failures occur synchronously and throw; there is no asynchronous failure source requiring `onError`.
-If notification-capable hardware is added later, callbacks must be copied privately from constructor options, invoked
-asynchronously with `this` set to the product, and canceled by close.
+Drivers default to polling. Faces panels can opt into falling-edge input notifications with
+`interrupt: {}` and `onSample`. Bottom3 owns the digital input and optional NeoPixel strip.
+The M5-Bus adapter resolves board pins independently of any sensor overrides. The callback runs
+with the driver as `this` and reads the panel to acknowledge the interrupt. Closing the driver
+disables notifications before releasing the input. Other drivers ignore `onSample`.
+No driver creates a polling timer.
 
 ## Product extensions
 

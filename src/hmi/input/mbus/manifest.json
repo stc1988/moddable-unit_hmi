@@ -1,0 +1,4 @@
+{
+	"modules": { "hmi/input/mbus": "./mbus" },
+	"preload": ["hmi/input/mbus"]
+}

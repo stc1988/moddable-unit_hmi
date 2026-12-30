@@ -66,21 +66,41 @@ function verify(input) {
 	input.close();
 }
 
+function verifyPanelIRQ() {
+	let edge;
+	class Line {
+		static Input = 0;
+		static Falling = 2;
+		constructor(options) {
+			edge = options.onReadable;
+		}
+		read() {
+			return 0;
+		}
+		close() {}
+	}
+	let events = 0;
+	const pad = new Gamepad3({
+		sensor: { io: Bus, data: 1, clock: 2 },
+		interrupt: { io: Line, pin: 10 },
+		onSample() {
+			if (this !== pad || this.sample().buttons !== 255) throw new Error("wrong IRQ sample");
+			events++;
+		},
+	});
+	edge();
+	pad.close();
+	edge();
+	if (events !== 1) throw new Error("wrong IRQ count");
+	trace("Bottom3 IRQ smoke test: PASS\n");
+}
+
 export default function () {
-	for (const Driver of [
-		Gamepad3,
-		Angle8,
-		Encoder8,
-		ByteButton,
-		ByteSwitch,
-		Encoder,
-		JoyStick,
-		JoyStick2,
-		Scroll,
-		MiniJoyC,
-	]) {
+	verifyPanelIRQ();
+	for (const Driver of [Angle8, Encoder8, ByteButton, ByteSwitch, Encoder, JoyStick, JoyStick2, Scroll, MiniJoyC]) {
 		verify(new Driver({ sensor: { io: Bus, data: 1, clock: 2 } }));
 	}
+	verify(new Gamepad3({ sensor: { io: Bus, data: 1, clock: 2 }, leds: { io: Pixels, pin: 5 } }));
 	verify(new Angle({ sensor: { io: Analog, pin: 8 } }));
 	verify(new Fader({ sensor: { io: Analog, pin: 8 }, leds: { io: Pixels, pin: 9 } }));
 	trace("ECMA-419 smoke test: 12 drivers PASS\n");

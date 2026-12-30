@@ -17,6 +17,7 @@
 			"hmi/smbus": ["./src/hmi/smbus/smbus"],
 			"hmi/util": ["./src/hmi/util/util"],
 			"unit/byte-panel": ["./src/drivers/unit/byte-panel/bytePanel"],
+			"hmi/input/mbus": ["./src/hmi/input/mbus/mbus"],
 			"hmi/input/analog": ["./src/hmi/input/analog/analogInput"],
 			"unit/8angle": ["./src/drivers/unit/8angle/8angle"],
 			"unit/8encoder": ["./src/drivers/unit/8encoder/8encoder"],

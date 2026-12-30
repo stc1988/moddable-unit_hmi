@@ -1,6 +1,7 @@
 {
-	"include": ["../../../hmi/smbus/manifest.json"],
+	"include": ["../../../hmi/smbus/manifest.json", "../../../hmi/input/mbus", "../../../hmi/led"],
 	"modules": {
+		"neopixel": "$(MODDABLE)/typings/neopixel",
 		"faces/bottom3": "./bottom3"
 	},
 	"preload": ["faces/bottom3"]

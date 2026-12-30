@@ -472,3 +472,123 @@ for (const name of ["unit/encoder", "unit/8encoder", "unit/scroll"]) {
 		}
 	});
 }
+
+class PanelIRQ {
+	static Input = 7;
+	static Falling = 8;
+	level = 1;
+	constructor(options) {
+		this.options = options;
+		live.add(this);
+	}
+	read() {
+		return this.level;
+	}
+	close() {
+		assert.ok(live.delete(this));
+	}
+}
+const Gamepad3 = drivers.get("faces/gamepad3");
+test("Bottom3 selects both LED routes and panel IRQ from the host, independent of sensor overrides", (t) => {
+	t.after(() => {
+		delete globalThis.device;
+	});
+	for (const [i2c, irq, normal, g15, g25] of [
+		[{ default: { data: 21, clock: 22 } }, 35, 15, 15, 25],
+		[{ internal: { data: 21, clock: 22 } }, 35, 25, 2, 25],
+		[{ internal: { data: 12, clock: 11 } }, 10, 5, 13, 5],
+	]) {
+		globalThis.device = { io: { Digital: PanelIRQ }, i2c };
+		for (const [leds, pin] of [
+			[{}, normal],
+			[{ route: "G15" }, g15],
+			[{ route: "G25" }, g25],
+		]) {
+			const pad = new Gamepad3({ ...optionsFor("faces/gamepad3"), leds, interrupt: {}, onSample() {} });
+			const pixels = [...live].find((item) => item instanceof Pixels);
+			const line = [...live].find((item) => item instanceof PanelIRQ);
+			assert.deepEqual(pixels.options, { pin, length: 10, order: "GRB" });
+			assert.equal(line.options.pin, irq);
+			assert.equal(line.options.mode, 7);
+			assert.equal(line.options.edge, 8);
+			assert.equal(pad.leds.length, 10);
+			pad.close();
+			assert.equal(live.size, 0);
+		}
+	}
+});
+test("Gamepad3 handles falling IRQ, caches idle reads and cancels pending callbacks and LED timers", (t) => {
+	Object.defineProperty(globalThis, "device", {
+		configurable: true,
+		get() {
+			throw new Error("unexpected provider access");
+		},
+	});
+	t.after(() => {
+		delete globalThis.device;
+	});
+	const seen = [];
+	const writes = [];
+	class Strip extends Pixels {
+		setPixel(i, color) {
+			writes.push([i, color]);
+		}
+	}
+	const options = {
+		...optionsFor("faces/gamepad3"),
+		leds: { io: Strip, pin: 4 },
+		interrupt: { io: PanelIRQ, pin: 6 },
+		onSample() {
+			assert.equal(this, pad);
+			seen.push(this.sample().buttons);
+		},
+	};
+	const pad = new Gamepad3(options);
+	options.onSample = () => assert.fail("callback was not copied");
+	const [bus, strip, line] = live;
+	assert.equal(strip.options.pin, 4);
+	assert.equal(line.options.pin, 6);
+	assert.equal(pad.configuration.interrupt, true);
+	assert.equal(pad.dataReady, false);
+	assert.equal(writes.length, 10);
+	pad.leds.get(9).color = { r: 12, g: 34, b: 56 };
+	assert.deepEqual(writes.at(-1), [9, 0x0c2238]);
+	const notify = line.options.onReadable;
+	notify();
+	assert.deepEqual(seen, []);
+	for (const raw of [0xef, 0xff, 0]) {
+		bus.memory[0] = raw;
+		line.level = 0;
+		notify();
+		line.level = 1;
+	}
+	assert.deepEqual(seen, [16, 0, 255]);
+	const before = io.operations;
+	assert.equal(pad.sample().buttons, 255);
+	assert.equal(io.operations, before);
+	pad.leds.rainbow();
+	pad.close();
+	notify();
+	assert.equal(seen.length, 3);
+	assert.equal(live.size, 0);
+	assert.equal(timers.size, 0);
+	assert.throws(() => (pad.leds.get(0).brightness = 1), /closed/);
+});
+test("Bottom3 rolls back LED and bus resources if IRQ setup fails", () => {
+	const opts = {
+		...optionsFor("faces/gamepad3"),
+		leds: { io: Pixels, pin: 4 },
+		interrupt: {
+			pin: 6,
+			io: class extends PanelIRQ {
+				constructor() {
+					throw new Error("IRQ busy");
+				}
+			},
+		},
+	};
+	assert.throws(() => new Gamepad3({ ...opts, onSample() {} }), /IRQ busy/);
+	assert.equal(live.size, 0);
+	assert.throws(() => new Gamepad3(opts), /onSample/);
+	assert.equal(live.size, 0);
+});
