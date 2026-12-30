@@ -35,9 +35,9 @@ mcconfig -d -m -p esp32/m5stack_cores3 -t deploy
 mcconfig -d -m -p esp32/m5stick_cplus -t deploy
 ```
 
-The shared Host registers [Bottom3 LEDs](docs/faces/gamepad3.md#host-provider) as
-`device.peripheral.led.Bottom3` on Basic, Fire, Core2 and CoreS3. Rebuild and flash the Host
-before running the Gamepad3 example if your device has an older Host.
+The Gamepad3 mod controls Bottom3 LEDs through `pad.leds`. The shared Host supplies native
+NeoPixel support. An [optional Host provider](docs/faces/gamepad3.md#host-provider) is available
+for applications that need to open the strip independently of a panel.
 
 Then build and run an example as a mod. Unit products use the CoreS3 target, while HAT products use the M5StickC Plus target:
 

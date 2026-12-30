@@ -3,7 +3,6 @@
 		"$(MODDABLE)/examples/manifest_base.json",
 		"$(MODULES)/base/modules/manifest.json",
 		"$(MODULES)/drivers/neopixel/manifest.json",
-		"../src/drivers/faces/bottom3/host",
 		"$(MODDABLE)/modules/embedded/io/analog",
 		"$(MODDABLE)/modules/embedded/io/digital",
 		"$(MODDABLE)/modules/embedded/io/i2c"

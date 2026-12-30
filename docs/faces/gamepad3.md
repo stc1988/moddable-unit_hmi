@@ -33,8 +33,12 @@ This cannot distinguish all eight buttons pressed together. The sample time reco
 
 ## Host provider
 
-The shared examples Host includes `src/drivers/faces/bottom3/host/manifest.json`.
-Include it in a custom Host to expose the LED strip without loading a panel driver.
+The [Gamepad3 mod](../../examples/faces/gamepad3) uses `new Gamepad3({ leds: {} })`.
+The panel owns `pad.leds` and closes it with `pad.close()`. This requires only native NeoPixel
+support for the strip. The shared examples Host does not register a Bottom3 provider.
+
+To open the strip independently, include `src/drivers/faces/bottom3/host/manifest.json`
+in the Host and redeploy it. Mods cannot preload provider configuration or include native drivers.
 On Basic, Fire, Core2 and CoreS3 the SDK preloads `config/bottom3` before freezing the
 built-in provider. It preserves existing LED constructors, including Fire's `Default`.
 Registration does not access GPIO or I2C. A mod can open the strip directly even without
@@ -48,9 +52,7 @@ leds.get(0).color = { r: 32, g: 0, b: 0 };
 ```
 
 The provider accepts the same `route`, `pin` and `io` options as the panel's `leds` option.
-Choose one owner per strip. The [example](../../examples/faces/gamepad3) opens the LEDs
-through the Host and omits `leds` when constructing Gamepad3. With `new Gamepad3({ leds: {} })`,
-the panel opens and closes its own strip. Rebuild and deploy the Host before using the new provider.
+Choose one owner per strip. Omit the panel's `leds` option when opening the strip directly.
 
 ## Bottom3 lights and panel interrupts
 
