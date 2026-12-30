@@ -11,7 +11,12 @@ export default abstract class Bottom3<State extends object> extends SMBusDevice<
 	public static readonly DEFAULT_HZ = 100_000;
 
 	protected constructor(options: Bottom3Options, model: number) {
-		super(options, { address: Bottom3.DEFAULT_ADDRESS, hz: Bottom3.DEFAULT_HZ, port: "internal" });
+		super(options, {
+			address: Bottom3.DEFAULT_ADDRESS,
+			hz: Bottom3.DEFAULT_HZ,
+			port: "internal",
+			fallbackPort: "default",
+		});
 		try {
 			if (busFor(this).readUint8(0xd0) !== model) throw new Error("Unexpected Faces panel model");
 		} catch (error) {

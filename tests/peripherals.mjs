@@ -230,6 +230,25 @@ for (const [name, Driver] of drivers) {
 		}
 	});
 }
+test("Bottom3 follows Core series I2C wiring and preserves pin overrides", (t) => {
+	const Gamepad3 = drivers.get("faces/gamepad3");
+	t.after(() => {
+		delete globalThis.device;
+	});
+	for (const [i2c, data, clock] of [
+		[{ default: { data: 21, clock: 22 } }, 21, 22],
+		[{ default: { data: 32, clock: 33 }, internal: { data: 21, clock: 22 } }, 21, 22],
+		[{ default: { data: 2, clock: 1 }, internal: { data: 12, clock: 11 } }, 12, 11],
+	]) {
+		globalThis.device = { io: { SMBus: Bus }, i2c };
+		for (const sensor of [{}, { data: 25 }, { clock: 26 }]) {
+			const pad = new Gamepad3({ sensor });
+			const options = [...live][0].options;
+			assert.deepEqual([options.data, options.clock], [sensor.data ?? data, sensor.clock ?? clock]);
+			pad.close();
+		}
+	}
+});
 test("Gamepad3 rejects another Faces panel and closes the bus", () => {
 	class KeyboardBus extends Bus {
 		constructor(options) {

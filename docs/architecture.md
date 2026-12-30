@@ -16,7 +16,7 @@ one release throws, then propagates the first error. `[Symbol.dispose]` aliases 
 methods and configuration accessors reject use after close.
 
 `hmi/smbus` extends this core with injected SMBus ownership. The optional `sensor` object overrides IO or wiring
-individually. Missing IO uses `device.io.SMBus`; missing pins come from `device.i2c.default`, `device.i2c.hat` for MiniJoyC, or `device.i2c.internal` for Faces Bottom3.
+individually. Missing IO uses `device.io.SMBus`; missing pins come from `device.i2c.default`, `device.i2c.hat` for MiniJoyC, or `device.i2c.internal` for Faces Bottom3. Bottom3 falls back to the default bus on boards without an internal bus entry.
 Address and frequency retain their product defaults unless overridden. Other IO options are forwarded. A fully injected
 connection does not access `device`, including MiniJoyC on a board with no HAT provider. Bus access and address helpers
 remain internal module exports rather than instance methods.

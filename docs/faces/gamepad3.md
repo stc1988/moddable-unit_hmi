@@ -3,8 +3,18 @@
 Mount [Gamepad3](https://docs.m5stack.com/en/faces/Faces_Gamepad3) on [Bottom3](https://docs.m5stack.com/en/faces/Faces_Bottom3).
 Include only `src/drivers/faces/gamepad3/manifest.json`. It includes the shared
 `faces/bottom3` manifest, which brings in `hmi/smbus`. The Bottom3 base class uses
-`device.i2c.internal` (CoreS3 SDA 12, SCL 11), defaults to address 0x08 at 100 kHz,
+`device.i2c.internal` when available and falls back to `device.i2c.default` otherwise.
+It defaults to address 0x08 at 100 kHz
 and checks the panel model at register 0xD0. Gamepad3 expects 0x03.
+
+| SDK target           | I2C provider | SDA | SCL |
+| -------------------- | ------------ | --- | --- |
+| esp32/m5stack        | default      | 21  | 22  |
+| esp32/m5stack_fire   | default      | 21  | 22  |
+| esp32/m5stack_core2  | internal     | 21  | 22  |
+| esp32/m5stack_cores3 | internal     | 12  | 11  |
+
+These defaults cover panel I2C only. The driver does not use the interrupt or RGB LED pins.
 Override wiring or IO with `sensor` as described in [the architecture](../architecture.md).
 
 ```ts

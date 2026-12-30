@@ -16,6 +16,7 @@ export interface SMBusDeviceDefaults {
 	address: number;
 	hz: number;
 	port?: "default" | "hat" | "internal";
+	fallbackPort?: "default";
 }
 interface Connection {
 	bus: SMBusInstance | undefined;
@@ -64,7 +65,10 @@ export abstract class SMBusDevice<Bus extends SMBusInstance, State extends objec
 			const IO = sensor.io === undefined ? host?.io?.SMBus : sensor.io;
 			if (typeof IO !== "function") throw new TypeError("sensor.io or device.io.SMBus must be a constructor");
 			const port =
-				sensor.data === undefined || sensor.clock === undefined ? host?.i2c?.[defaults.port ?? "default"] : undefined;
+				sensor.data === undefined || sensor.clock === undefined
+					? (host?.i2c?.[defaults.port ?? "default"] ??
+						(defaults.fallbackPort ? host?.i2c?.[defaults.fallbackPort] : undefined))
+					: undefined;
 			const data = sensor.data === undefined ? port?.data : sensor.data;
 			const clock = sensor.clock === undefined ? port?.clock : sensor.clock;
 			if (data === undefined || clock === undefined)
