@@ -1,6 +1,8 @@
 {
 	"include": [
 		"$(MODDABLE)/examples/manifest_base.json",
+		"../../src/drivers/faces/calculator3",
+		"../../src/drivers/faces/keyboard3",
 		"../../src/drivers/faces/gamepad3",
 		"../../src/drivers/unit/8angle",
 		"../../src/drivers/unit/8encoder",

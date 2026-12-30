@@ -2,20 +2,22 @@
 
 ## Supported Drivers
 
-| Product                    | Category | Interface         | Documentation                                                                                     | Features                                                                   |
-| -------------------------- | -------- | ----------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| M5Stack Unit 8Angle        | Unit     | I2C               | [Driver](docs/unit/8angle.md) / [M5Stack](https://docs.m5stack.com/en/unit/8Angle)                | • 8 potentiometers<br>• Toggle switch<br>• 9 RGB LEDs                      |
-| M5Stack Unit 8Encoder      | Unit     | I2C               | [Driver](docs/unit/8encoder.md) / [M5Stack](https://docs.m5stack.com/en/unit/8Encoder)            | • 8 rotary encoders<br>• 8 push buttons<br>• Toggle switch<br>• 9 RGB LEDs |
-| M5Stack Unit Angle         | Unit     | Analog            | [Driver](docs/unit/angle.md) / [M5Stack](https://docs.m5stack.com/ja/unit/angle)                  | • 10 kΩ rotary potentiometer                                               |
-| M5Stack Unit ByteButton    | Unit     | I2C               | [Driver](docs/unit/bytebutton.md) / [M5Stack](https://docs.m5stack.com/ja/unit/Unit%20ByteButton) | • 8 capacitive buttons<br>• 9 RGB LEDs                                     |
-| M5Stack Unit ByteSwitch    | Unit     | I2C               | [Driver](docs/unit/byteswitch.md) / [M5Stack](https://docs.m5stack.com/en/unit/Unit%20ByteSwitch) | • 8 toggle switches<br>• 9 RGB LEDs                                        |
-| M5Stack Unit Encoder       | Unit     | I2C               | [Driver](docs/unit/encoder.md) / [M5Stack](https://docs.m5stack.com/en/unit/encoder)              | • Rotary encoder<br>• Push button<br>• 2 RGB LEDs                          |
-| M5Stack Unit Fader         | Unit     | Analog / NeoPixel | [Driver](docs/unit/fader.md) / [M5Stack](https://docs.m5stack.com/ja/unit/fader)                  | • 35 mm slider<br>• 14x SK6812 RGB LEDs                                    |
-| M5Stack Unit Joystick v1.1 | Unit     | I2C               | [Driver](docs/unit/joystick.md) / [M5Stack](https://docs.m5stack.com/ja/unit/joystick_1.1)        | • Joystick (X/Y)<br>• Button                                               |
-| M5Stack Unit JoyStick2     | Unit     | I2C               | [Driver](docs/unit/joystick2.md) / [M5Stack](https://docs.m5stack.com/ja/unit/Unit-JoyStick2)     | • Hall-effect joystick (X/Y)<br>• Button<br>• RGB LED                      |
-| M5Stack Unit Scroll        | Unit     | I2C               | [Driver](docs/unit/scroll.md) / [M5Stack](https://docs.m5stack.com/ja/unit/UNIT-Scroll)           | • Rotary encoder<br>• Button<br>• RGB LED                                  |
-| M5Stack Faces Gamepad3     | Faces    | I2C               | [Driver](docs/faces/gamepad3.md) / [M5Stack](https://docs.m5stack.com/en/faces/Faces_Gamepad3)    | D-pad, A/B, Select, Start, IRQ and 10 Bottom3 RGB LEDs                     |
-| M5Stack HAT Mini JoyC      | HAT      | I2C               | [Driver](docs/hat/mini-joyc.md) / [M5Stack](https://docs.m5stack.com/en/hat/MiniJoyC)             | • Joystick (X/Y)<br>• Button<br>• RGB LED<br>• Battery                     |
+| Product                    | Category | Interface         | Documentation                                                                                        | Features                                                                   |
+| -------------------------- | -------- | ----------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| M5Stack Unit 8Angle        | Unit     | I2C               | [Driver](docs/unit/8angle.md) / [M5Stack](https://docs.m5stack.com/en/unit/8Angle)                   | • 8 potentiometers<br>• Toggle switch<br>• 9 RGB LEDs                      |
+| M5Stack Unit 8Encoder      | Unit     | I2C               | [Driver](docs/unit/8encoder.md) / [M5Stack](https://docs.m5stack.com/en/unit/8Encoder)               | • 8 rotary encoders<br>• 8 push buttons<br>• Toggle switch<br>• 9 RGB LEDs |
+| M5Stack Unit Angle         | Unit     | Analog            | [Driver](docs/unit/angle.md) / [M5Stack](https://docs.m5stack.com/ja/unit/angle)                     | • 10 kΩ rotary potentiometer                                               |
+| M5Stack Unit ByteButton    | Unit     | I2C               | [Driver](docs/unit/bytebutton.md) / [M5Stack](https://docs.m5stack.com/ja/unit/Unit%20ByteButton)    | • 8 capacitive buttons<br>• 9 RGB LEDs                                     |
+| M5Stack Unit ByteSwitch    | Unit     | I2C               | [Driver](docs/unit/byteswitch.md) / [M5Stack](https://docs.m5stack.com/en/unit/Unit%20ByteSwitch)    | • 8 toggle switches<br>• 9 RGB LEDs                                        |
+| M5Stack Unit Encoder       | Unit     | I2C               | [Driver](docs/unit/encoder.md) / [M5Stack](https://docs.m5stack.com/en/unit/encoder)                 | • Rotary encoder<br>• Push button<br>• 2 RGB LEDs                          |
+| M5Stack Unit Fader         | Unit     | Analog / NeoPixel | [Driver](docs/unit/fader.md) / [M5Stack](https://docs.m5stack.com/ja/unit/fader)                     | • 35 mm slider<br>• 14x SK6812 RGB LEDs                                    |
+| M5Stack Unit Joystick v1.1 | Unit     | I2C               | [Driver](docs/unit/joystick.md) / [M5Stack](https://docs.m5stack.com/ja/unit/joystick_1.1)           | • Joystick (X/Y)<br>• Button                                               |
+| M5Stack Unit JoyStick2     | Unit     | I2C               | [Driver](docs/unit/joystick2.md) / [M5Stack](https://docs.m5stack.com/ja/unit/Unit-JoyStick2)        | • Hall-effect joystick (X/Y)<br>• Button<br>• RGB LED                      |
+| M5Stack Unit Scroll        | Unit     | I2C               | [Driver](docs/unit/scroll.md) / [M5Stack](https://docs.m5stack.com/ja/unit/UNIT-Scroll)              | • Rotary encoder<br>• Button<br>• RGB LED                                  |
+| M5Stack Faces Calculator3  | Faces    | I2C               | [Driver](docs/faces/calculator3.md) / [M5Stack](https://docs.m5stack.com/en/faces/Faces_Calculator3) | Calculator keypad, IRQ and Bottom3 RGB LEDs                                |
+| M5Stack Faces Keyboard3    | Faces    | I2C               | [Driver](docs/faces/keyboard3.md) / [M5Stack](https://docs.m5stack.com/en/faces/Faces_Keyboard3)     | QWERTY keys, Direct mode, IRQ and Bottom3 RGB LEDs                         |
+| M5Stack Faces Gamepad3     | Faces    | I2C               | [Driver](docs/faces/gamepad3.md) / [M5Stack](https://docs.m5stack.com/en/faces/Faces_Gamepad3)       | D-pad, A/B, Select, Start, IRQ and 10 Bottom3 RGB LEDs                     |
+| M5Stack HAT Mini JoyC      | HAT      | I2C               | [Driver](docs/hat/mini-joyc.md) / [M5Stack](https://docs.m5stack.com/en/hat/MiniJoyC)                | • Joystick (X/Y)<br>• Button<br>• RGB LED<br>• Battery                     |
 
 ## Setup
 
@@ -35,7 +37,7 @@ mcconfig -d -m -p esp32/m5stack_cores3 -t deploy
 mcconfig -d -m -p esp32/m5stick_cplus -t deploy
 ```
 
-The Gamepad3 mod controls Bottom3 LEDs through `pad.leds`. The shared Host supplies native
+The Faces mods control Bottom3 LEDs through the panel’s `leds` collection. The shared Host supplies native
 NeoPixel support. An [optional Host provider](docs/faces/gamepad3.md#host-provider) is available
 for applications that need to open the strip independently of a panel.
 
@@ -61,6 +63,8 @@ mcrun -dl -m -p esp32/m5stick_cplus
 - [Unit Joystick v1.1](examples/unit/joystick) — reports joystick and button changes over I2C.
 - [Unit JoyStick2](examples/unit/joystick2) — reports joystick and button changes and controls its RGB LED.
 - [Unit Scroll](examples/unit/scroll) — reports encoder and button changes and controls its RGB LED.
+- [Faces Calculator3](examples/faces/calculator3) — logs keys and lights the pixel matching each digit.
+- [Faces Keyboard3](examples/faces/keyboard3) — logs characters and extended key codes with LED feedback.
 - [Faces Gamepad3](examples/faces/gamepad3) — lights the Bottom3 LEDs on button interrupts.
 - [M5Stack HAT Mini JoyC](examples/hat/mini-joyc) — reports joystick and button changes and toggles its RGB LED.
 

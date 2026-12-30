@@ -1,0 +1,7 @@
+{
+	"include": ["../keys/manifest.json"],
+	"modules": {
+		"faces/keyboard3": "./keyboard3"
+	},
+	"preload": ["faces/keyboard3"]
+}

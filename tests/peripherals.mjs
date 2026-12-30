@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
 import "./support/loader.mjs";
-import Pixels, { Analog, Bus, io, live, optionsFor, resetIO } from "./support/io.mjs";
+import Pixels, { Analog, Bus, busForPanel, io, live, optionsFor, resetIO } from "./support/io.mjs";
 import { timers } from "./support/timer.mjs";
 
 beforeEach(resetIO);
 // Product contracts, independent of the constants used by the constructors.
 const busDefaults = {
+	"faces/calculator3": [8, 100_000],
+	"faces/keyboard3": [8, 100_000],
 	"faces/gamepad3": [8, 100_000],
 	"unit/joystick": [0x52, 400_000],
 	"unit/joystick2": [0x63, 400_000],
@@ -146,6 +148,11 @@ for (const [name, Driver] of drivers) {
 		const input = new Driver(optionsFor(name));
 		t.after(() => input.close());
 		const bus = [...live].find((resource) => resource instanceof Bus);
+		if (name === "faces/keyboard3" || name === "faces/calculator3") {
+			assert.equal(input.sample(), undefined);
+			bus.memory[0] = 0x37;
+			assert.deepEqual(input.read(), { code: 55, key: "7" });
+		}
 		if (name === "faces/gamepad3") {
 			assert.deepEqual(input.read(), { buttons: 0 });
 			for (const [raw, expected] of [
@@ -286,6 +293,7 @@ test("all products select standard IO and product wiring when omitted", () => {
 	};
 	try {
 		for (const [name, Driver] of drivers) {
+			globalThis.device.io.SMBus = busForPanel(name);
 			const input = new Driver(Object.freeze({}));
 			if (name === "unit/angle" || name === "unit/fader") {
 				const analog = [...live].find((resource) => resource instanceof Analog);
@@ -299,8 +307,8 @@ test("all products select standard IO and product wiring when omitted", () => {
 			} else {
 				const bus = [...live][0];
 				assert.ok(bus instanceof Bus);
-				assert.equal(bus.options.data, name === "faces/gamepad3" ? 12 : name === "hat/mini-joyc" ? 19 : 17);
-				assert.equal(bus.options.clock, name === "faces/gamepad3" ? 11 : name === "hat/mini-joyc" ? 20 : 18);
+				assert.equal(bus.options.data, name.startsWith("faces/") ? 12 : name === "hat/mini-joyc" ? 19 : 17);
+				assert.equal(bus.options.clock, name.startsWith("faces/") ? 11 : name === "hat/mini-joyc" ? 20 : 18);
 				assert.deepEqual([bus.options.address, bus.options.hz], busDefaults[name]);
 				assert.deepEqual([Driver.DEFAULT_ADDRESS, Driver.DEFAULT_HZ], busDefaults[name]);
 			}
@@ -617,4 +625,104 @@ test("Bottom3 provider preserves existing LEDs and opens only the strip on deman
 	io.failAt = 1;
 	assert.throws(() => new provider.peripheral.led.Bottom3({ pin: 5 }), /injected IO failure/);
 	assert.equal(live.size, 0);
+});
+
+for (const name of ["faces/keyboard3", "faces/calculator3"]) {
+	const Driver = drivers.get(name);
+	test(`${name}: IRQ returns repeated keys and acknowledges Enter twice`, () => {
+		const bytes = [0x2b, 0x2b, 13, 10, 8, 0x3d, 0xff, 0];
+		class Queue extends busForPanel(name) {
+			readUint8(reg) {
+				return reg === 0 ? bytes.shift() : super.readUint8(reg);
+			}
+		}
+		const events = [];
+		const panel = new Driver({
+			sensor: { io: Queue, data: 1, clock: 2 },
+			interrupt: { io: PanelIRQ, pin: 10 },
+			leds: { io: Pixels, pin: 5 },
+			onSample() {
+				assert.equal(this, panel);
+				events.push(this.sample()?.key);
+			},
+		});
+		assert.equal(panel.sample(), undefined);
+		assert.equal(bytes.length, 8);
+		const line = [...live].find((item) => item instanceof PanelIRQ);
+		line.level = 0;
+		for (let i = 0; i < 7; i++) line.options.onReadable();
+		assert.deepEqual(events, ["+", "+", "Enter", "Backspace", "=", undefined, undefined]);
+		assert.equal(bytes.length, 0);
+		assert.equal(panel.leds.length, 10);
+		panel.close();
+		assert.equal(live.size, 0);
+	});
+	test(`${name}: rejects a Gamepad3 before configuring the panel`, () => {
+		assert.throws(() => new Driver(optionsFor("faces/gamepad3")), /panel model/);
+		assert.equal(live.size, 0);
+	});
+}
+
+const Keyboard3 = drivers.get("faces/keyboard3");
+test("Keyboard3 normal keys and extended codes preserve the firmware byte", (t) => {
+	const keyboard = new Keyboard3(optionsFor("faces/keyboard3"));
+	t.after(() => keyboard.close());
+	const [bus] = live;
+	for (const [code, key] of [
+		[65, "A"],
+		[97, "a"],
+		[32, " "],
+		[9, "Tab"],
+		[27, "Escape"],
+		[127, "Delete"],
+		[128, "Fn"],
+		[144, "Alt+Q"],
+		[165, "Alt+Z"],
+		[176, "Alt+Space"],
+		[183, "ArrowUp"],
+		[193, "ArrowRight"],
+		[254, "Unidentified"],
+	]) {
+		bus.memory[0] = code;
+		assert.deepEqual(keyboard.read(), { code, key });
+	}
+});
+test("Keyboard3 starts in normal mode and commits configuration only after successful IO", (t) => {
+	class Direct extends busForPanel("faces/keyboard3") {
+		constructor(options) {
+			super(options);
+			this.memory[0xf0] = 1;
+		}
+	}
+	const options = { sensor: { io: Direct, data: 1, clock: 2 } };
+	io.failAt = 3;
+	assert.throws(() => new Keyboard3(options), /injected IO/);
+	assert.equal(live.size, 0);
+	const keyboard = new Keyboard3(options);
+	t.after(() => keyboard.close());
+	const [bus] = live;
+	assert.equal(bus.memory[0xf0], 0);
+	assert.throws(() => keyboard.configure({ mode: "bad" }), RangeError);
+	io.failAt = io.operations + 1;
+	assert.throws(() => keyboard.configure({ mode: "direct" }), /injected IO/);
+	assert.equal(keyboard.configuration.mode, "normal");
+});
+test("Keyboard3 direct matrix distinguishes chords, releases, idle frames and corruption", (t) => {
+	const keyboard = new Keyboard3(optionsFor("faces/keyboard3"));
+	t.after(() => keyboard.close());
+	const [bus] = live;
+	keyboard.configure(Object.freeze({ mode: "direct" }));
+	assert.equal(bus.memory[0xf0], 1);
+	assert.equal(keyboard.configuration.mode, "direct");
+	assert.equal(keyboard.sample(), undefined);
+	bus.memory.set([10, 129, 255, 147, 254, 162, 255, 179, 239, 162]);
+	assert.deepEqual(keyboard.read(), { keys: ["Q", "Backspace", "Z", "Fn"] });
+	bus.memory[9] = 0;
+	assert.throws(() => keyboard.sample(), /frame/);
+	bus.memory.set([10, 3, 255, 19, 255, 35, 255, 51, 255, 142]);
+	assert.equal(keyboard.sample(), undefined);
+	bus.memory.set([10, 131, 255, 19, 255, 35, 255, 51, 255, 14]);
+	assert.deepEqual(keyboard.read(), { keys: [] });
+	keyboard.configure({ mode: "normal" });
+	assert.equal(bus.memory[0xf0], 0);
 });

@@ -87,11 +87,21 @@ export default class Pixels extends Resource {
 	}
 }
 
+export function busForPanel(name) {
+	const id = { "faces/calculator3": 1, "faces/keyboard3": 2 }[name];
+	if (!id) return Bus;
+	return class extends Bus {
+		constructor(options) {
+			super(options);
+			this.memory[0xd0] = id;
+		}
+	};
+}
 export function optionsFor(name) {
 	if (name === "unit/angle" || name === "unit/fader") {
 		const options = { sensor: Object.freeze({ io: Analog, pin: 8, resolution: 12, custom: "analog option" }) };
 		if (name === "unit/fader") options.leds = Object.freeze({ io: Pixels, pin: 9, custom: "LED option" });
 		return options;
 	}
-	return { sensor: Object.freeze({ io: Bus, data: 1, clock: 2, port: 3, stop: true, timeout: 123 }) };
+	return { sensor: Object.freeze({ io: busForPanel(name), data: 1, clock: 2, port: 3, stop: true, timeout: 123 }) };
 }

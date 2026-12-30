@@ -1,0 +1,10 @@
+{
+	"include": [
+		"$(MODDABLE)/examples/manifest_mod.json",
+		"$(MODDABLE)/examples/manifest_typings.json",
+		"../../../src/drivers/faces/calculator3/manifest.json"
+	],
+	"modules": {
+		"*": ["./mod"]
+	}
+}

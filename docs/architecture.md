@@ -43,13 +43,14 @@ driver constructor `onError` option has been removed from the types.
 `sample()` performs a fresh synchronous read and returns a new object, including host capture `time` in milliseconds
 since the Unix epoch. SMBus products inherit this method from `SMBusDevice` and implement the typed `read()` that supplies the sample fields.
 Analog products delegate sampling and normalization to `AnalogInput`. Their `readRaw()` returns only the ADC count.
-Composite register reads are sequential rather than hardware-atomic. These devices expose current
-values without a sample-ready flag; no cached old sample is returned. Future drivers with a ready flag must return
-`undefined` when no new sample is available.
+Composite register reads are sequential. Keyboard3 and Calculator3 consume events. Their
+`read()` and `sample()` return `undefined` when idle, preserving consecutive identical keystrokes
+as separate events. Use the panel interrupt or poll directly, because `watchInput` filters equal samples.
+Gamepad3 reports the last known button state between interrupts.
 
 `configure(options)` modifies only recognized properties present at the root of its options object; missing values keep
 their current setting and unknown options are ignored. Invalid recognized values throw. The options object is never
-modified or retained. `configuration` returns a new report. Current extensions are Encoder `mode`, MiniJoyC `readMode`,
+modified or retained. `configuration` returns a new report. Current extensions are Encoder and Keyboard3 `mode`, MiniJoyC `readMode`,
 Fader `brightness`, and ByteButton/ByteSwitch `ledMode`. Existing setting accessors/methods delegate to this path.
 
 Drivers default to polling. Faces panels can opt into falling-edge input notifications with
@@ -105,14 +106,14 @@ sample as the baseline so small movements accumulate. Ignore `time` when compari
 
 `npm run check` covers formatting/lint, TypeScript, all-driver mock conformance, failure cleanup, native sample encodings,
 logical LEDs, and watcher lifecycle/comparison. `tests/sdk` is a separate smoke app that compiles the real driver manifests, preloads the classes,
-constructs all twelve products with mock IO, samples them, starts/stops LED animations, and disposes them under XS:
+constructs all fourteen products with mock IO, samples them, starts/stops LED animations, and disposes them under XS:
 
 ```sh
 mkdir -p /tmp/unit-hmi-sdk-check
 mcconfig -dl -m -p sim -o /tmp/unit-hmi-sdk-check tests/sdk/manifest.json
 ```
 
-Look for `ECMA-419 smoke test: 12 drivers PASS` and `watchInput smoke test: PASS`, then enter `quit` in xsdb. This verifies XS/preload behavior but does not
+Look for `ECMA-419 smoke test: 14 drivers PASS` and `watchInput smoke test: PASS`, then enter `quit` in xsdb. This verifies XS/preload behavior but does not
 verify electrical protocols or the real products. Build each hardware example with `mcrun -d -m -p <device> -t build`
 before deploying the corresponding host/mod for hardware verification.
 

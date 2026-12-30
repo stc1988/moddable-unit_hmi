@@ -1,0 +1,7 @@
+{
+	"include": ["../keys/manifest.json"],
+	"modules": {
+		"faces/calculator3": "./calculator3"
+	},
+	"preload": ["faces/calculator3"]
+}

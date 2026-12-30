@@ -7,19 +7,22 @@ export interface Bottom3Bus extends SMBusInstance {
 	readUint8(register: number): number;
 }
 
-export interface Bottom3Options extends SMBusDeviceOptions<SMBusIO<Bottom3Bus>> {
+export interface Bottom3Options<Bus extends Bottom3Bus = Bottom3Bus> extends SMBusDeviceOptions<SMBusIO<Bus>> {
 	leds?: Bottom3LedOptions;
 	interrupt?: { io?: DigitalIO; pin?: number };
 }
 
-export default abstract class Bottom3<State extends object> extends SMBusDevice<Bottom3Bus, State> {
+export default abstract class Bottom3<
+	State extends object | undefined,
+	Bus extends Bottom3Bus = Bottom3Bus,
+> extends SMBusDevice<Bus, State> {
 	public static readonly DEFAULT_ADDRESS = 0x08;
 	public static readonly DEFAULT_HZ = 100_000;
 	public static readonly LED_COUNT = Bottom3Leds.LED_COUNT;
 	public readonly leds?: Bottom3Leds;
 	#interrupt?: DigitalInput;
 
-	protected constructor(options: Bottom3Options, model: number) {
+	protected constructor(options: Bottom3Options<Bus>, model: number) {
 		super(options, {
 			address: Bottom3.DEFAULT_ADDRESS,
 			hz: Bottom3.DEFAULT_HZ,

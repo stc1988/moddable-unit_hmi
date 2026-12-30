@@ -1,4 +1,6 @@
+import Calculator3 from "faces/calculator3";
 import Gamepad3 from "faces/gamepad3";
+import Keyboard3 from "faces/keyboard3";
 import MiniJoyC from "hat/mini-joyc";
 import watchInput from "hmi/watch";
 import Pixels from "neopixel";
@@ -105,10 +107,34 @@ export default function () {
 	for (const Driver of [Angle8, Encoder8, ByteButton, ByteSwitch, Encoder, JoyStick, JoyStick2, Scroll, MiniJoyC]) {
 		verify(new Driver({ sensor: { io: Bus, data: 1, clock: 2 } }));
 	}
+	for (const [Driver, id] of [
+		[Calculator3, 1],
+		[Keyboard3, 2],
+	]) {
+		class PanelBus extends Bus {
+			readBuffer() {
+				return Uint8Array.of(10, 129, 255, 147, 254, 162, 255, 179, 239, 162).buffer;
+			}
+
+			readUint8(register) {
+				if (register === 0xd0) return id;
+				if (register === 0) return 0x37;
+				return 0;
+			}
+		}
+		const panel = new Driver({ sensor: { io: PanelBus, data: 1, clock: 2 } });
+		if (panel.sample()?.key !== "7") throw new Error("key decoding failed");
+		if (id === 2) {
+			panel.configure({ mode: "direct" });
+			if (panel.sample()?.keys.join(",") !== "Q,Backspace,Z,Fn") throw new Error("invalid chord");
+			panel.configure({ mode: "normal" });
+		}
+		verify(panel);
+	}
 	verify(new Gamepad3({ sensor: { io: Bus, data: 1, clock: 2 }, leds: { io: Pixels, pin: 5 } }));
 	verify(new Angle({ sensor: { io: Analog, pin: 8 } }));
 	verify(new Fader({ sensor: { io: Analog, pin: 8 }, leds: { io: Pixels, pin: 9 } }));
-	trace("ECMA-419 smoke test: 12 drivers PASS\n");
+	trace("ECMA-419 smoke test: 14 drivers PASS\n");
 	let reads = 0;
 	let notifications = 0;
 	let closes = 0;

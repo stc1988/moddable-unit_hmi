@@ -1,0 +1,5 @@
+{
+	"include": ["../bottom3/manifest.json"],
+	"modules": { "faces/keys": "./keys" },
+	"preload": ["faces/keys"]
+}

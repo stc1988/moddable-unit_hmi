@@ -23,7 +23,7 @@ interface Connection {
 	address: number;
 }
 let connections: WeakMap<object, Connection> | undefined;
-export function busFor<Bus extends SMBusInstance>(instance: SMBusDevice<Bus>): Bus {
+export function busFor<Bus extends SMBusInstance>(instance: SMBusDevice<Bus, object | undefined>): Bus {
 	assertOpen(instance);
 	const bus = connections?.get(instance)?.bus;
 	if (!bus) throw new Error("bus is closed");
@@ -45,11 +45,17 @@ export function changeAddress(instance: object, register: number, address: numbe
 	(connection.bus as SMBusInstance & { writeUint8(register: number, value: number): void }).writeUint8(register, next);
 	Timer.delay(delay);
 }
-export abstract class SMBusDevice<Bus extends SMBusInstance, State extends object = object> extends Peripheral {
+export abstract class SMBusDevice<
+	Bus extends SMBusInstance,
+	State extends object | undefined = object,
+> extends Peripheral {
 	abstract read(): State;
-	sample(): State & { time: number } {
+	sample(): State extends undefined ? undefined : State & { time: number };
+	sample(): (State & { time: number }) | undefined {
 		assertOpen(this);
-		return { ...this.read(), time: Date.now() };
+		const state = this.read();
+		if (state === undefined) return;
+		return { ...state, time: Date.now() };
 	}
 
 	// Type-only brand preserves the injected bus type without exposing it at runtime.
